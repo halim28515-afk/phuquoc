@@ -130,6 +130,10 @@
     };
     if (raw.fare && typeof raw.fare === 'object') t.fare = raw.fare;
     if (raw.sample === true) t.sample = true;
+    // 함께 편집 정보 (공유 id, 마지막으로 맞춘 버전, 내용 지문)
+    if (raw.share && typeof raw.share === 'object' && /^[A-Za-z0-9_-]{20,40}$/.test(raw.share.id)) {
+      t.share = { id: raw.share.id, rev: Number(raw.share.rev) || 0, h: Number(raw.share.h) || 0 };
+    }
     if (raw.stays && typeof raw.stays === 'object') {
       Object.keys(raw.stays).forEach(d => {
         const s = raw.stays[d];
@@ -220,6 +224,7 @@
     copy.expenses = [];
     copy.createdAt = copy.updatedAt = Date.now();
     delete copy.sample;
+    delete copy.share; // 복사본은 따로 (함께 편집 아님)
     Object.keys(copy.days).forEach(d => { copy.days[d] = copy.days[d].map(it => Object.assign({}, it, { id: uid() })); });
     const t = normalizeTrip(copy);
     db.trips.push(t);
@@ -246,7 +251,8 @@
   // ---------- 내보내기 / 가져오기 ----------
   const APP = 'trip-planner';
   function exportTrip(id) {
-    const t = get(id);
+    const t = Object.assign({}, get(id));
+    delete t.share; // 파일로 보낸 여행은 함께 편집과 연결되지 않게
     return JSON.stringify({ app: APP, kind: 'trip', version: 2, exportedAt: new Date().toISOString(), trip: t }, null, 2);
   }
   function exportAll() {
@@ -298,7 +304,7 @@
     set lastTripId(id) { db.lastTripId = id; save(); },
     uiFor: id => (db.ui[id] = db.ui[id] || {}),
     get migrated() { return migrated; },
-    save, get, create, remove, duplicate, updateInfo,
+    save, get, create, remove, duplicate, updateInfo, normalize: normalizeTrip,
     exportTrip, exportAll, exportSome, parseImport, addImported, restoreAll,
     // 여행이 하나도 없을 때 화면이 깨지지 않게 쓰는 빈 여행 (저장 안 됨)
     blank: () => normalizeTrip({ id: '__blank__', name: '', start: todayISO(), end: todayISO(), currency: 'VND' }),

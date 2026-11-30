@@ -380,6 +380,7 @@
     <div class="sheet">
       <div class="sheet-grip"></div>
       <h2>이 여행</h2>
+      <button class="sheet-item" id="btnShare">함께 편집 (링크로 공유)</button>
       <button class="sheet-item" id="btnFileImport">일정 파일 가져오기 (엑셀·CSV)</button>
       <button class="sheet-item" id="btnFare">그랩 요금 기준 설정</button>
       <button class="sheet-item" id="btnPlaceKey">장소 검색 설정 (구글)</button>
@@ -512,6 +513,55 @@
     </form>
   </div>
 
+  <!-- 함께 편집 -->
+  <div class="sheet-backdrop" id="shareSheet" hidden>
+    <div class="sheet">
+      <div class="sheet-grip"></div>
+      <h2>함께 편집</h2>
+
+      <form id="shareSetupForm" autocomplete="off">
+        <div id="shareSetup">
+          <p class="hint">여러 사람이 같은 여행을 고치려면 내용을 저장할 온라인 저장소가 필요해요. 무료인 Firebase를 써요. 처음 한 번만 설정하면 되고, 링크를 받은 사람은 설정 없이 바로 참여해요.</p>
+          <ol class="key-steps">
+            <li>Firebase 콘솔에서 프로젝트를 만들고 <b>Firestore Database</b>를 만들어요.</li>
+            <li>Firestore <b>규칙</b>에 안내받은 규칙을 붙여넣고 게시해요.</li>
+            <li>프로젝트 설정 → 일반에서 <b>프로젝트 ID</b>와 <b>웹 API 키</b>를 복사해 아래에 넣어요.</li>
+          </ol>
+          <label>프로젝트 ID
+            <input type="text" id="fShareProject" spellcheck="false" autocapitalize="off" placeholder="예) my-trip-1234">
+          </label>
+          <label>웹 API 키
+            <input type="text" id="fShareKey" spellcheck="false" autocapitalize="off" placeholder="붙여넣기">
+          </label>
+          <div class="sheet-buttons">
+            <button type="button" class="btn ghost" data-close>취소</button>
+            <button type="submit" class="btn primary">저장</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="shareOff" hidden>
+        <p class="hint">이 여행을 온라인에 올리고 링크를 만들어요. 링크를 받은 사람은 일정·지출을 같이 보고 고칠 수 있어요. 링크를 가진 사람은 누구나 고칠 수 있으니 같이 가는 사람에게만 보내세요.</p>
+        <button type="button" class="btn primary big" id="btnShareStart">공유 링크 만들기</button>
+      </div>
+
+      <div id="shareOn" hidden>
+        <p class="hint">이 링크를 같이 가는 사람에게 보내세요. 링크를 열면 그 폰에 이 여행이 추가되고, 고친 내용이 서로 맞춰져요.</p>
+        <input type="text" id="shareLink" class="share-link" readonly>
+        <div class="sheet-buttons">
+          <button type="button" class="btn ghost" id="btnShareCopy">링크 복사</button>
+          <button type="button" class="btn primary" id="btnShareNative">공유하기</button>
+        </div>
+        <div class="share-foot">
+          <button type="button" class="text-danger" id="btnShareStop">이 폰에서 함께 편집 끄기</button>
+        </div>
+      </div>
+
+      <p class="share-status" id="shareStatus" hidden></p>
+      <div class="share-foot"><button type="button" class="link-btn" id="btnShareSetupEdit">Firebase 설정 바꾸기</button></div>
+    </div>
+  </div>
+
   <!-- 구글 장소 검색 설정 -->
   <div class="sheet-backdrop" id="placeKeySheet" hidden>
     <form class="sheet" id="placeKeyForm" autocomplete="off">
@@ -637,6 +687,7 @@
 <script src="import.js"></script>
 <script src="flight.js"></script>
 <script src="trips-ui.js"></script>
+<script src="share.js"></script>
 <script src="pwa.js"></script>
 </body>
 </html>

@@ -43,7 +43,7 @@
         const place = [t.city, t.country].filter(Boolean).join(' · ');
         return `<article class="trip-card ${st.kind}" data-id="${esc(t.id)}" tabindex="0">
           <div class="tc-top">
-            <span class="tc-status">${esc(st.label)}</span>
+            <span class="tc-status">${esc(st.label)}${t.share ? '<span class="tc-share">함께 편집</span>' : ''}</span>
             <button type="button" class="tc-more" data-more="${esc(t.id)}" aria-label="${esc(t.name)} 메뉴">⋯</button>
           </div>
           <h3>${esc(t.name)}</h3>
@@ -60,6 +60,7 @@
     show('#pageTrips');
   }
   PQ.showTrips = showTrips;
+  PQ.openTrip = id => openTrip(id);
 
   function openTrip(id) {
     if (PQ.switchTrip(id)) show(null);
